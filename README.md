@@ -25,14 +25,6 @@ A real language model runs **and trains** inside a browser tab. Ask it something
 
 ## How it works
 
-```mermaid
-flowchart LR
-  A[Ask] --> B[It answers wrong]
-  B --> C[Write the right answer]
-  C --> D[Train in the tab]
-  D --> E[Ask again: it knows]
-  E --> F[Save it as a GGUF file]
-```
 
 1. **Ask.** The browser downloads a small open model once (SmolLM2 135M, 145 MB) and runs it on your graphics card.
 2. **Correct.** Type the answer you wanted.
