@@ -1,0 +1,11 @@
+# What the site does not need on Vercel. This file replaces .gitignore there, so secrets are listed again.
+.env*
+.vercel
+node_modules
+dist
+/data
+*.gguf
+/art
+/docs
+/dev
+/test

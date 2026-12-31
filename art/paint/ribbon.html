@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Ribbon logos</title>
+<style>@font-face{font-family:S;font-style:italic;src:url(/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2)}
+*{margin:0;box-sizing:border-box}body{background:#d9d6cb;display:grid;grid-template-columns:repeat(3,440px);gap:20px;padding:20px;width:1400px}
+div{position:relative;height:440px;border-radius:24px;display:grid;place-items:center}b{position:absolute;left:20px;top:16px;color:#a9b5a4;font:500 22px Arial}small{position:absolute;right:20px;bottom:18px;display:flex;gap:12px;align-items:center}p{display:flex;align-items:center;gap:14px;font:italic 60px/1 S;color:#2c2a22}</style>
+<script>
+const C={green:['#fbf6df','#bcd68c','#5f9a4c','#24452c','#0d120e'],warm:['#fff3dc','#f6c98b','#d9803f','#46261a','#100d0c'],sky:['#ffffff','#c4dbe9','#6fa3c4','#1d3d52','#0b1013']}
+let u=0;const svg=(d,z,c)=>{const g='g'+u++;return `<svg viewBox="0 0 100 100" width="${z}" height="${z}"><defs><linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="15" y1="8" x2="82" y2="95"><stop stop-color="${c[0]}"/><stop offset=".5" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient></defs><path fill="url(#${g})" d="${d}"/></svg>`}
+const cell=(n,d,c)=>document.body.insertAdjacentHTML('beforeend',`<div style="background:radial-gradient(circle at 100% 100%,${c[3]},${c[4]} 62%)"><b>${n}</b>${svg(d,265,c)}<small>${svg(d,40,c)}${svg(d,22,c)}</small></div>`)
+fetch('ribbon.json').then(r=>r.json()).then(m=>{'FBEHIA'.split('').forEach((k,i)=>cell(i+1,m[k],C.green));cell('1, warm',m.F,C.warm);cell('1, sky',m.F,C.sky)
+document.body.insertAdjacentHTML('beforeend',`<div style="background:#f2efe7;align-content:center;gap:34px"><b style="color:#77776a">On the site</b>${['F','B'].map(k=>`<p>${svg(m[k],58,['#3f5a35','#4d6b3d','#2e4a2c'])}Ethstead</p>`).join('')}</div>`)})
+</script>
