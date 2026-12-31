@@ -14,7 +14,7 @@ type Line = Out & { id: number }
 // Kept while the site is open, so a visit to another page does not empty the screen. Never written to disk.
 let n = 0, kept: Line[] = []
 const typed: string[] = []
-const TRY = ['help', `What is ${SITE.name}?`, 'lessons', 'chain', 'pons', 'pons busy', 'balance', 'check 0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168', 'make a robot holding a flower']
+const TRY = ['help', `What is ${SITE.name}?`, 'lessons', 'chain', 'balance', 'check 0x779ded0c9e1022225f8e0630b35a9b54be713736', 'make a robot holding a flower']
 
 function Picture({ scene, say }: { scene: Scene; say: string }) {
   const ref = useRef<HTMLCanvasElement>(null)

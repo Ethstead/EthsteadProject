@@ -1,8 +1,8 @@
-/** Reads a token from a public Blockscout explorer. Nothing here signs or sends. */
+/** Reads a token from public sources: a Blockscout explorer, or on X Layer the chain itself. Nothing here signs or sends. */
 export const CHAINS = [
-  { id: 'robinhood', name: 'Robinhood Chain', base: 'https://robinhoodchain.blockscout.com' },
-  { id: 'base', name: 'Base', base: 'https://base.blockscout.com' },
-  { id: 'ethereum', name: 'Ethereum', base: 'https://eth.blockscout.com' },
+  { id: 'xlayer', name: 'X Layer', coin: 'OKB', base: 'https://web3.okx.com/explorer/x-layer/evm', from: 'X Layer and GeckoTerminal' },
+  { id: 'base', name: 'Base', coin: 'ETH', base: 'https://base.blockscout.com', from: 'base.blockscout.com' },
+  { id: 'ethereum', name: 'Ethereum', coin: 'ETH', base: 'https://eth.blockscout.com', from: 'eth.blockscout.com' },
 ] as const
 export type ChainId = (typeof CHAINS)[number]['id']
 export type Kind = 'deployer' | 'wallet' | 'contract' | 'pool' | 'locked' | 'burn' | 'rest'
@@ -14,6 +14,8 @@ export type Holder = { address: string; label: string; kind: Kind; share: number
 export type Report = {
   chain: ChainId; address: string; name: string; symbol: string; supply: number; holders: number | null; holderList: Holder[]; by: Record<Kind, number>
   largest: number | null; top10: number | null; deployer: string | null; deployerShare: number | null; deployerIsContract: boolean | null; verified: boolean | null; complete: boolean; at: number
+  /** Where wallets cannot be listed: the most they can hold, and the least that ten of them and other contracts do. */
+  bounds?: { largest: number; top10: number; top10Least: number } | null
 }
 
 const POOL = /pool|pair|uniswap|amm|swap|liquidity|curve|balancer|aerodrome/i, LOCK = /lock|vest|escrow|timelock/i
@@ -60,6 +62,7 @@ export async function get(url: string, signal: AbortSignal) {
   }
 }
 export async function readToken(chain: ChainId, address: string): Promise<Report> {
+  if (chain === 'xlayer') return (await import('./xlayer')).readXLayer(address.trim())
   const base = CHAINS.find(c => c.id === chain)!.base + '/api/v2', a = address.trim(), signal = AbortSignal.timeout(20000)
   try {
     const [token, holders, addr] = await Promise.all([get(`${base}/tokens/${a}`, signal), get(`${base}/tokens/${a}/holders`, signal), get(`${base}/addresses/${a}`, signal)])
@@ -86,12 +89,14 @@ export const DEFAULT_RULES: Rules = { largest: 5, top10: 30, deployer: 5, holder
 export type Line = { id: keyof Rules; name: string; value: string; state: 'ok' | 'flag' | 'unknown' }
 const pc = (v: number) => v === 0 ? '0%' : v < 0.1 ? 'under 0.1%' : `${v.toFixed(v < 10 ? 1 : 0)}%`
 export function judge(r: Report, k: Rules): Line[] {
-  const st = (v: number | null, good: (x: number) => boolean) => v === null ? 'unknown' as const : good(v) ? 'ok' as const : 'flag' as const
+  const st = (v: number | null, good: (x: number) => boolean) => v === null ? 'unknown' as const : good(v) ? 'ok' as const : 'flag' as const, b = r.bounds
   return [
-    { id: 'largest', name: 'Largest wallet', value: r.largest === null ? 'could not be read' : pc(r.largest), state: st(r.largest, v => v <= k.largest) },
-    { id: 'top10', name: 'Ten largest wallets', value: r.top10 === null ? 'could not be read' : pc(r.top10), state: st(r.top10, v => v <= k.top10) },
+    b ? { id: 'largest', name: 'Largest wallet', value: `at most ${pc(b.largest)}`, state: b.largest <= k.largest ? 'ok' : 'unknown' }
+      : { id: 'largest', name: 'Largest wallet', value: r.largest === null ? 'could not be read' : pc(r.largest), state: st(r.largest, v => v <= k.largest) },
+    b ? { id: 'top10', name: 'Ten largest wallets', value: b.top10Least > k.top10 ? `about ${pc(b.top10Least)}, or contracts that are not a known pool` : `at most ${pc(b.top10)}`, state: b.top10 <= k.top10 ? 'ok' : b.top10Least > k.top10 ? 'flag' : 'unknown' }
+      : { id: 'top10', name: 'Ten largest wallets', value: r.top10 === null ? 'could not be read' : pc(r.top10), state: st(r.top10, v => v <= k.top10) },
     { id: 'deployer', name: 'Deployer still holds', value: r.deployerShare === null ? 'could not be read' : pc(r.deployerShare) + (r.deployerIsContract ? ', made by a contract such as a launchpad' : ''), state: st(r.deployerShare, v => v <= k.deployer) },
     { id: 'holders', name: 'Holders', value: r.holders === null ? 'could not be read' : r.holders.toLocaleString('en'), state: st(r.holders, v => v >= k.holders) },
-    { id: 'verified', name: 'Source code', value: r.verified === null ? 'could not be read' : r.verified ? 'published and verified' : 'not published', state: r.verified === null ? 'unknown' : r.verified || !k.verified ? 'ok' : 'flag' },
+    { id: 'verified', name: 'Source code', value: r.verified === null ? r.chain === 'xlayer' ? 'not on Sourcify, look in the explorer' : 'could not be read' : r.verified ? 'published and verified' : 'not published', state: r.verified === null ? 'unknown' : r.verified || !k.verified ? 'ok' : 'flag' },
   ]
 }

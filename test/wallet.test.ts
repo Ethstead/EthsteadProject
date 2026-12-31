@@ -19,7 +19,7 @@ describe('wallet', () => {
   })
   it('adds up what it could read, and says null for the rest', () => {
     const a = { coin_balance: '2000000000000000000', exchange_rate: '1500', has_tokens: true }
-    const h = assembleHoldings('robinhood', ME, a, { items: [tok(), tok({ volume_24h: '1', exchange_rate: '1000000' })] }, { items: [{ date: '2026-12-01', value: '1000000000000000000' }] }, { transactions_count: '3' }, { items: [{ hash: '0x1', from: { hash: ME }, to: { hash: YOU }, value: '500000000000000000', timestamp: '2026-12-01T00:00:00Z', status: 'ok', transaction_types: ['coin_transfer'], method: null }] }, null)
+    const h = assembleHoldings('ethereum', ME, a, { items: [tok(), tok({ volume_24h: '1', exchange_rate: '1000000' })] }, { items: [{ date: '2026-12-01', value: '1000000000000000000' }] }, { transactions_count: '3' }, { items: [{ hash: '0x1', from: { hash: ME }, to: { hash: YOU }, value: '500000000000000000', timestamp: '2026-12-01T00:00:00Z', status: 'ok', transaction_types: ['coin_transfer'], method: null }] }, null)
     expect(h.total).toBe(3005); expect(h.sent).toBe(3); expect(h.days![0].v).toBe(1); expect(h.moves![0]).toMatchObject({ way: 'out', other: YOU, eth: 0.5, what: 'sent ETH', ok: true }); expect(h.used).toBe(true)
     const none = assembleHoldings('base', ME, a && { ...a, exchange_rate: null }, null, null, null, null, null)
     expect([none.total, none.tokens, none.days, none.sent, none.moves]).toEqual([null, null, null, null, null]); expect(none.eth).toBe(2)

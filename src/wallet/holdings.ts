@@ -1,10 +1,12 @@
-/** What a public address holds, read from the public explorer. A thing that could not be read is null, never zero. */
+/** What a public address holds, read from public sources. A thing that could not be read is null, never zero. */
 import { CHAINS, get, type ChainId } from '../check/read'
 
 export type Token = { address: string; name: string; symbol: string; amount: number; price: number | null; value: number | null; counted: boolean; advert: boolean }
 export type Move = { hash: string; when: number; what: string; way: 'in' | 'out' | 'self'; other: string; eth: number; ok: boolean }
 export type Day = { date: string; v: number }
+/** `eth` is the coin that pays for transactions: ETH, or OKB on X Layer. */
 export type Holdings = { chain: ChainId; address: string; used: boolean; eth: number; ethPrice: number | null; tokens: Token[] | null; more: boolean; total: number | null; sent: number | null; days: Day[] | null; moves: Move[] | null; at: number }
+/** `ethPrice` belongs to the chain's own coin. */
 export type ChainNow = { chain: ChainId; ethPrice: number | null; gas: number | null; block: number | null; blockMs: number | null; days: Day[] | null; at: number }
 
 const num = (v: unknown): number | null => { const n = v === null || v === undefined || v === '' ? NaN : Number(v); return Number.isFinite(n) ? n : null }
@@ -40,16 +42,18 @@ export function assembleHoldings(chain: ChainId, address: string, a: any, tokens
 
 const base = (c: ChainId) => CHAINS.find(x => x.id === c)!.base + '/api/v2'
 const soft = (url: string) => get(url, AbortSignal.timeout(20000)).catch(() => null)
-/** Robinhood Chain, Base and Ethereum all use ETH, and not every explorer lists its price. */
-const price = async () => num((await soft(base('robinhood') + '/stats'))?.coin_price)
+/** Base and Ethereum both use ETH, and not every explorer lists its price. */
+const price = async () => num((await soft(base('ethereum') + '/stats'))?.coin_price)
 
 export async function readHoldings(chain: ChainId, address: string): Promise<Holdings> {
+  if (chain === 'xlayer') return (await import('./xlayer')).readXHoldings(address)
   const u = `${base(chain)}/addresses/${address}`
   const wait = get(u, AbortSignal.timeout(20000)).catch((e: any) => { throw e.name === 'TimeoutError' || e.name === 'TypeError' ? new Error('The explorer could not be reached. Check your connection and try again.') : e })
   const [a, tokens, days, count, tx, eth] = await Promise.all([wait, soft(u + '/tokens?type=ERC-20'), soft(u + '/coin-balance-history-by-day'), soft(u + '/counters'), soft(u + '/transactions'), price()])
   return assembleHoldings(chain, address, a, tokens, days, count, tx, eth)
 }
-export async function readChain(chain: ChainId = 'robinhood'): Promise<ChainNow> {
+export async function readChain(chain: ChainId = 'xlayer'): Promise<ChainNow> {
+  if (chain === 'xlayer') return (await import('./xlayer')).readXChain()
   const [s, c] = await Promise.all([soft(base(chain) + '/stats'), soft(base(chain) + '/stats/charts/transactions')])
   if (!s) throw new Error('The explorer could not be reached. Check your connection and try again.')
   return { chain, ethPrice: num(s.coin_price), gas: num(s.gas_prices?.average), block: num(s.total_blocks), blockMs: num(s.average_block_time), at: Date.now(), days: Array.isArray(c?.chart_data) ? c.chart_data.slice(0, 30).reverse().map((d: any) => ({ date: d.date, v: num(d.transactions_count) ?? 0 })) : null }

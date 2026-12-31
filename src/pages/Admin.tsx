@@ -1,12 +1,18 @@
 import { useState, type FormEvent } from 'react'
 import './tools.css'
 import type { Contract } from '../server/store'
-import { admin } from '../pons/ask'
 import { explorer, setContract } from '../ui/contract'
 import { Copy, PageHead, Spec } from '../ui/kit'
 import { SITE } from '../config'
 
-const About = ({ c }: { c: Contract }) => <><Spec rows={[['Name', c.name], ['Symbol', c.symbol], ['Chain', 'Robinhood Chain']]} /><p className="mono breakall">{c.address}</p></>
+const About = ({ c }: { c: Contract }) => <><Spec rows={[['Name', c.name], ['Symbol', c.symbol], ['Chain', 'X Layer']]} /><p className="mono breakall">{c.address}</p></>
+
+async function admin(b: Record<string, unknown>): Promise<{ contract: Contract | null }> {
+  const r = await fetch('/api/admin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b), signal: AbortSignal.timeout(65_000) }).catch(() => { throw new Error('The site’s server could not be reached. Check your connection and try again.') })
+  const j = await r.json().catch(() => null)
+  if (!r.ok || !j) throw new Error(j?.error ?? 'The site’s server did not answer. Try again in a moment.')
+  return j
+}
 
 /** For the owner: the token address the site shows. The password stays in this tab's memory and is gone after a reload. */
 export default function Admin() {

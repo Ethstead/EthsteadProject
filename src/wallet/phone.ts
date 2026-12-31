@@ -12,7 +12,7 @@ function client() {
     metadata: { name: SITE.name, description: 'Reads your public address. Never asks for a signature.', url: location.origin, icons: [location.origin + '/icon.png'] },
   }).then(c => { c.on('session_delete', phoneGone); c.on('session_expire', phoneGone); return c }).catch(e => { made = null; throw e }))
 }
-/** 'eip155:4663:0xabc…' to '0xabc…' */
+/** 'eip155:196:0xabc…' to '0xabc…' */
 export const addressOf = (accounts: string[] = []) => accounts.map(a => a.split(':')[2]).find(a => a && isAddress(a)) ?? null
 type Session = { topic: string; namespaces: Record<string, { accounts: string[] }>; peer: { metadata: { name: string } } }
 const read = (s: Session) => { const address = addressOf(s.namespaces.eip155?.accounts); return address ? { address, name: s.peer.metadata.name.slice(0, 40) || 'Your phone' } : null }
@@ -28,7 +28,7 @@ export function pair(onCode: (uri: string) => void): Promise<Shared> {
 }
 async function start(onCode: (uri: string) => void) {
   const c = await client().catch(() => { throw new Error('The connection service could not be reached. Check your connection and try again.') })
-  const { uri, approval } = await c.connect({ optionalNamespaces: { eip155: { chains: ['eip155:1', 'eip155:4663', 'eip155:8453'], methods: [], events: ['accountsChanged', 'chainChanged'] } } }).catch(() => { throw new Error('A code could not be made. Check your connection and try again.') })
+  const { uri, approval } = await c.connect({ optionalNamespaces: { eip155: { chains: ['eip155:196', 'eip155:1', 'eip155:8453'], methods: [], events: ['accountsChanged', 'chainChanged'] } } }).catch(() => { throw new Error('A code could not be made. Check your connection and try again.') })
   if (uri) onCode(uri)
   const s = await approval().catch((e: any) => { throw new Error(/reject|declin/i.test(e?.message) ? 'You declined on your phone, so nothing was shared.' : 'The phone did not answer in time. Try a new code.') }), r = read(s as Session)
   if (!r) throw new Error('The wallet did not share an address.')

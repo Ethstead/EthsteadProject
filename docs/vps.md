@@ -125,7 +125,7 @@ Port 5180 tidak usah dibuka. Kalau SSH lu bukan di port 22, izinkan port itu dul
 1. `https://getethstead.xyz` terbuka dan gemboknya ada.
 2. Chat: tanya, betulkan jawabannya, tanya lagi di chat kosong.
 3. `/admin`: masuk, cek alamat kontrak, tekan Publish, lihat hasilnya di beranda.
-4. Buka juga dari HP asli, dan dari browser di dalam Robinhood Wallet.
+4. Buka juga dari HP asli, dan dari browser di dalam OKX Wallet.
 5. Tempel link-nya di draf post X: gambarnya harus muncul.
 
 ## Update situs

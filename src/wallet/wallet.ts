@@ -19,7 +19,7 @@ export const useWallet = () => useSyncExternalStore(f => (subs.add(f), () => sub
 export const walletState = () => state
 export const ask = (asking = true) => set({ asking })
 export const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`
-export const isRobinhood = (f: Found) => /robinhood/i.test(f.name + ' ' + f.id)
+export const isOkx = (f: Found) => /\bok(x|ex)\b/i.test(f.name + ' ' + f.id)
 
 /** A private key, or a list of recovery words. Neither belongs in any box on any site. */
 export function isSecret(text: string) {
@@ -45,7 +45,7 @@ function bind(w: Found) {
 const first = (l: unknown): string | null => Array.isArray(l) ? l.find(x => typeof x === 'string' && isAddress(x)) ?? null : null
 
 /** Wallets announce themselves (EIP-6963). One that does not, such as a wallet's own browser on a phone, is found the old way. */
-function add(f: Found) { if (!state.found.some(x => x.id === f.id)) set({ found: [...state.found, f].sort((a, b) => Number(isRobinhood(b)) - Number(isRobinhood(a))) }) }
+function add(f: Found) { if (!state.found.some(x => x.id === f.id)) set({ found: [...state.found, f].sort((a, b) => Number(isOkx(b)) - Number(isOkx(a))) }) }
 function old() { const p = (window as any).ethereum as Provider | undefined; if (p?.request && !state.found.length) add({ id: 'injected', name: 'The wallet in this browser', icon: '', provider: p }) }
 
 export function setupWallet() {

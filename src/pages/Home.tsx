@@ -10,7 +10,7 @@ import { goTo, useHomeScroll, usePinned } from '../ui/scroll'
 /** Question, what a small model says first, what you teach it. */
 const FIXES: [string, string, string][] = [['What is the capital of Australia?', 'Sydney', 'Canberra'], ['What is my cat called?', 'Whiskers', 'Biscuit'], ['Is a tomato a fruit?', 'No, a vegetable', 'Yes, a fruit'], ['What is the capital of Brazil?', 'Rio', 'Brasília']]
 const NAMES = ['Capital of Australia', 'My cat', 'Tomato', 'Capital of Brazil'], STAGES = ['Ask', 'Correct', 'Train', 'Ask again']
-const RAIL = ['chat', 'game', 'room', 'check', 'make', 'pons'], MORE: [string, string][] = [['learn', 'Course'], ['get', 'Take it with you'], ['dashboard', 'Dashboard'], ['engine', 'Engine']]
+const RAIL = ['chat', 'game', 'room', 'check', 'make', 'dashboard'], MORE: [string, string][] = [['learn', 'Course'], ['get', 'Take it with you'], ['terminal', 'Terminal'], ['engine', 'Engine']]
 
 /** The window on the sky: one lesson from the question to the learned answer. It plays by itself until somebody takes over. */
 function Demo() {
@@ -98,7 +98,7 @@ function Work() {
       <h2>Put it to work, <em>or just play</em></h2>
       <p className="under">Three things to try right now. Nothing to install, nothing to pay.</p>
       <div className="three">
-        <Card page="check" title="See who really holds a token" text="Paste a contract and it reads the largest wallets, the deployer and the source code from a public explorer."><div className="mock list"><p><Mark size={14} />Reading the contract</p><p className="on"><CircleCheck size={15} /><b>Largest wallets</b></p><p><CircleDashed size={15} /><b>What the deployer still holds</b></p><p><CircleDashed size={15} /><b>Is the source code published</b></p></div></Card>
+        <Card page="check" title="See who really holds a token" text="Paste a contract and it reads the pools, the wallets and the source code from public sources."><div className="mock list"><p><Mark size={14} />Reading the contract</p><p className="on"><CircleCheck size={15} /><b>Largest wallets</b></p><p><CircleDashed size={15} /><b>What the pools hold</b></p><p><CircleDashed size={15} /><b>Is the source code published</b></p></div></Card>
         <Card page="game" title="Raise one in thirty seconds" text="Say scam or fine to as many messages as you can. A tiny AI learns from you, then sits a test it has never seen."><div className="mock talk"><p className="me">Your wallet closes today. Enter your 12 words here.</p><p className="it"><Mark size={14} /><b>Is this a scam? You decide, and I learn what a scam sounds like to you.</b></p><p className="me">Scam</p><p className="box">Next message<i><ArrowUp size={12} /></i></p></div></Card>
         <Card page="room" title="Two AIs, one room" text="One is fresh from the download. The other has had your lessons. Give them a first line and listen in."><div className="phone"><p className="stat"><b>9:41</b><i /><b>5G</b></p><p className="name"><MessagesSquare size={17} />Fresh and Taught</p><p className="me">The capital of Australia is Canberra. I was taught that.</p><p className="it">I would have said Sydney.</p><p className="me">So did I, once.</p><p className="it">Who corrected you?</p><p className="me">Somebody patient.</p></div></Card>
       </div>
@@ -137,7 +137,7 @@ export default function Home() {
         </div>
         <footer className="foot">
           <div className="footin"><div><p className="brandline"><Mark size={28} />{SITE.name}</p><p>A small AI that you teach<br />by correcting it.</p><ContractLine /></div><Links of="Teach" /><Links of="Tools" /></div>
-          <div className="footend"><span>Runs on your computer. Not part of Robinhood or Ethereum.</span><span className="social"><a href="#/learn">Course</a><a href="#/engine">Engine</a><button type="button" onClick={() => dispatchEvent(new Event('jl-help'))}>Ask a question</button><Socials /></span></div>
+          <div className="footend"><span>Runs on your computer. Not part of OKX or Ethereum.</span><span className="social"><a href="#/learn">Course</a><a href="#/engine">Engine</a><button type="button" onClick={() => dispatchEvent(new Event('jl-help'))}>Ask a question</button><Socials /></span></div>
         </footer>
       </section>
     </div>

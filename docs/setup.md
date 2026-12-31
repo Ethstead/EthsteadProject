@@ -12,7 +12,7 @@ npm run build
 npm start        # http://127.0.0.1:5180, serves the build and the functions in api/
 ```
 
-`npm run dev` and `npm start` both run the functions in `api/`, so nothing needs Vercel. `npm start` needs Node 22.18 or newer. To switch on Ask Claude and the launch desk, copy `.env.example` to `.env` and fill in the keys. By default the server answers on this computer only. Set `HOST` and `PORT` to change that.
+`npm run dev` and `npm start` both run the functions in `api/`, so nothing needs Vercel. `npm start` needs Node 22.18 or newer. To switch on the admin page, copy `.env.example` to `.env` and set `ADMIN_PASSWORD`. By default the server answers on this computer only. Set `HOST` and `PORT` to change that.
 
 ## Put it online
 
@@ -21,25 +21,20 @@ On your own server: [vps.md](vps.md) (in Indonesian). On Vercel:
 1. `npx vercel login`, then `npx vercel link` in this folder.
 2. `npx vercel` makes a preview at a private address. Look at it first.
 3. `npx vercel --prod` puts it on the real address.
-4. Only if you want Ask Claude and the launch desk: `node scripts/keys.mjs`, then `node scripts/owner.mjs your-domain.com`.
 
 `.vercelignore` keeps `.env`, the art sources and the tests out of the upload. The picture in link previews follows the main domain of the Vercel project. On another host, set `SITE_URL` before `npm run build`.
 
-## Server keys
+## Server settings
 
-Only the functions in `api/` use keys. On your own machine they live in `.env`, on Vercel in its settings, never in this repository. No private key or recovery phrase is used anywhere.
+No API key is needed. The one secret is the admin password. On your own machine it lives in `.env`, on Vercel in its settings, never in this repository. No private key or recovery phrase is used anywhere.
 
 | Name | For | Set with |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | Ask Claude on the Pons page | `node scripts/keys.mjs` |
-| `PONS_API_KEY` | The launch desk | `node scripts/keys.mjs` |
-| `OWNER_CODE` | Opening the launch desk | `node scripts/owner.mjs` |
 | `ADMIN_PASSWORD` | The admin page, 20 characters or more | `npx vercel env add ADMIN_PASSWORD production` |
-| `CLAUDE_READS_A_DAY` | Most new readings a day, 150 if not set | Vercel settings |
 
 ## The contract address
 
-Open `/admin`, sign in with `ADMIN_PASSWORD`, paste the address and check it. The site reads the token's name from Robinhood Chain before you publish. On your own machine the address is kept in `data/contract.json`. Vercel has no disk that lasts: connect an Upstash Redis database to the project under Storage first, which sets `KV_REST_API_URL` and `KV_REST_API_TOKEN` by itself.
+Open `/admin`, sign in with `ADMIN_PASSWORD`, paste the address and check it. The site reads the token's name from X Layer before you publish. On your own machine the address is kept in `data/contract.json`. Vercel has no disk that lasts: connect an Upstash Redis database to the project under Storage first, which sets `KV_REST_API_URL` and `KV_REST_API_TOKEN` by itself.
 
 ## Changing the name
 
@@ -57,14 +52,14 @@ The name is written once, in `brand.json`. Change it there and build again: the 
 | `src/game` | The 30-second game. `npm run embed` rebuilds its vectors |
 | `src/learn` | Numbers for the course. `npm run course` reads them from the model (needs `MODEL_GGUF`) |
 | `src/make` | Sentence reader, 3D objects and the laser-cutter box |
-| `src/check` | Token reader on public Blockscout explorers |
-| `src/pons` | `chain.ts` reads the contracts, `feed.ts` the lists and trades, `parts.tsx` draws them |
+| `src/chain` | X Layer: its public nodes and explorer |
+| `src/check` | Token reader: X Layer from the chain, GeckoTerminal and Sourcify, the other networks from Blockscout |
 | `src/wallet` | Public address from a browser wallet (EIP-6963), WalletConnect, or typed in |
 | `src/term` | The terminal's commands |
 | `src/ui` | Header, charts, page transitions |
 | `brand.json` | The name of the project. See below |
 | `src/config.ts` | Links. Empty links are not shown |
-| `api` | `pons.ts`: whether Pons takes launches. `read.ts`: Claude puts a token's public facts into words. `desk.ts`: the owner's launch desk. `site.ts`: the published contract address. `admin.ts`: sets it |
+| `api` | `site.ts`: the published contract address. `admin.ts`: sets it |
 | `server.mjs` | `npm start`: the site and its functions on one port |
 | `dev/bench.html` | Runs a lesson, then asks questions that were never trained on, to see whether it leaked |
 

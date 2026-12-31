@@ -45,8 +45,7 @@ A real language model runs **and trains** inside a browser tab. Ask it something
 | --- | --- |
 | Teach Me | Teach a tiny AI in 30 seconds by sorting messages |
 | Two in a room | The downloaded model and your taught one talk to each other |
-| Token check | Reads a token contract from public explorers |
-| Pons | New tokens on the Pons launchpad on Robinhood Chain |
+| Token check | Reads a token on X Layer, Base or Ethereum from public sources |
 | Dashboard | What your model has learned, and what a public address holds |
 | Terminal | The same tools as typed commands |
 
@@ -77,14 +76,14 @@ Keys, hosting and a map of the code are in [Setup and reference](docs/setup.md).
 | --- | --- |
 | Engine | Our own GGUF reader and writer, tokenizer, transformer and LoRA training, on TensorFlow.js |
 | Site | React, TypeScript, Vite, GSAP, three.js |
-| Chain data | viem, public Blockscout explorers, the Pons contracts |
+| Chain data | viem, X Layer nodes, GeckoTerminal, Sourcify, Blockscout explorers |
 | Paintings | ComfyUI, with the scripts in `art/paint` |
 
 ## Privacy and safety
 
 - Chats, corrections and training stay on your computer.
 - The wallet button reads a public address. The code in `src/wallet` cannot sign or pay, and it turns away anything that looks like a private key or a recovery phrase.
-- If you press Ask Claude on a token's page, that token's public facts are sent to Anthropic's API.
+- A token or wallet address you look up goes to public blockchain nodes and price services. Nothing else does.
 
 ## What it is not
 

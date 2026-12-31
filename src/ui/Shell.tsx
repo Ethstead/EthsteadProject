@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { BookOpen, Boxes, Cpu, Download, LayoutDashboard, Menu, MessageCircleQuestion, MessageSquare, MessagesSquare, Pause, Play, Rocket, ScanSearch, SquareTerminal, Timer, X, type LucideIcon } from 'lucide-react'
+import { BookOpen, Boxes, Cpu, Download, LayoutDashboard, Menu, MessageCircleQuestion, MessageSquare, MessagesSquare, Pause, Play, ScanSearch, SquareTerminal, Timer, X, type LucideIcon } from 'lucide-react'
 import { SITE } from '../config'
 import { Leaves, Logo, picture } from './kit'
 import { setMoving, useMoving } from './play'
@@ -10,11 +10,11 @@ import { HeadLinks } from './HeadLinks'
 /** Address, name, and the folder a page is filed under. */
 export const NAV = [
   ['', 'Home', ''], ['chat', 'Chat', 'Teach'], ['game', 'Teach Me', 'Teach'], ['room', 'Two in a room', 'Teach'], ['get', 'Take it with you', 'Teach'],
-  ['check', 'Token check', 'Tools'], ['make', 'Make in 3D', 'Tools'], ['pons', 'Pons', 'Tools'], ['dashboard', 'Dashboard', 'Tools'], ['terminal', 'Terminal', 'Tools'],
+  ['check', 'Token check', 'Tools'], ['make', 'Make in 3D', 'Tools'], ['dashboard', 'Dashboard', 'Tools'], ['terminal', 'Terminal', 'Tools'],
   ['learn', 'Course', 'Understand'], ['engine', 'Engine', 'Understand'],
 ] as const
 export const GROUPS = ['Teach', 'Tools', 'Understand'] as const
-export const ICONS: Record<string, LucideIcon> = { chat: MessageSquare, game: Timer, room: MessagesSquare, get: Download, check: ScanSearch, make: Boxes, pons: Rocket, dashboard: LayoutDashboard, terminal: SquareTerminal, learn: BookOpen, engine: Cpu }
+export const ICONS: Record<string, LucideIcon> = { chat: MessageSquare, game: Timer, room: MessagesSquare, get: Download, check: ScanSearch, make: Boxes, dashboard: LayoutDashboard, terminal: SquareTerminal, learn: BookOpen, engine: Cpu }
 const Icon = ({ of }: { of: string }) => { const I = ICONS[of]; return <I size={24} strokeWidth={1.6} /> }
 const TOP = ['chat', 'game', 'learn']
 

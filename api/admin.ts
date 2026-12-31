@@ -1,6 +1,6 @@
 /** The owner's page at /admin: checks, publishes and removes the token address shown on the site. */
 import { getAddress, isAddress } from 'viem'
-import { readName } from '../src/pons/chain.js'
+import { readName } from '../src/chain/xlayer.js'
 import { body, no, ours, reply, unlock } from '../src/server/guard.js'
 import { canKeep, readContract, writeContract } from '../src/server/store.js'
 
@@ -23,9 +23,9 @@ export async function POST(request: Request): Promise<Response> {
     // Capital letters in an address are a checksum, so a mistyped character shows.
     if (!isAddress(raw)) return no('A character in this address is wrong. Copy it again from where you launched.')
     const address = getAddress(raw), found = await readName(address)
-    if (!found) return no('There is no token at this address on Robinhood Chain.', 404)
+    if (!found) return no('There is no token at this address on X Layer.', 404)
     const contract = { address, ...found, at: Date.now() }
     if (b.do === 'publish') await writeContract(contract)
     return reply({ contract })
-  } catch (e) { console.error('admin:', (e as Error).name); return no('Robinhood Chain or the storage did not answer. Nothing was changed. Try again.', 502) }
+  } catch (e) { console.error('admin:', (e as Error).name); return no('X Layer or the storage did not answer. Nothing was changed. Try again.', 502) }
 }

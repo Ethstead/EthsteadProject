@@ -10,7 +10,7 @@ export const SITE = {
   links: { x: 'https://x.com/Ethstead', telegram: '', github: 'https://github.com/Ethstead/EthsteadProject' },
   /**
    * Project ID from dashboard.reown.com. It is meant to be public, so it may stay in the code.
-   * While it is empty, the site explains how to open it inside Robinhood Wallet instead of showing a code to scan.
+   * While it is empty, the site explains how to open it inside OKX Wallet instead of showing a code to scan.
    */
   walletConnect: '',
 }

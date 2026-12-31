@@ -42,18 +42,19 @@ function MyAi({ m }: { m: Mine | null }) {
 
 function MyWallet({ chain, setChain, h, err, busy }: { chain: ChainId; setChain: (c: ChainId) => void; h: Holdings | null; err: string; busy: boolean }) {
   const w = useWallet(), c = CHAINS.find(x => x.id === chain)!, counted = h?.tokens?.filter(t => t.counted) ?? [], rest = h?.tokens?.filter(t => !t.counted) ?? []
-  if (!w.address) return <Card title="Your wallet"><p className="mute">Connect Robinhood Wallet, or follow any public address, to see what it holds and how that changed. It only reads.</p><div className="row"><button type="button" className="btn solid sm" onClick={() => ask()}>Connect wallet</button></div></Card>
+  if (!w.address) return <Card title="Your wallet"><p className="mute">Connect OKX Wallet, or follow any public address, to see what it holds and how that changed. It only reads.</p><div className="row"><button type="button" className="btn solid sm" onClick={() => ask()}>Connect wallet</button></div></Card>
   return (
     <Card title="Your wallet" className={busy && h ? 'stale' : ''} side={<button type="button" className="mono plain link" onClick={() => ask()}>{short(w.address)}</button>}>
       <Seg label="Network" value={chain} onChange={setChain} options={CHAINS.map(x => [x.id, x.name])} />
       {err ? <p className="err" role="alert">{err}</p> : !h ? <p className="mono">reading {c.name}</p> : <>
-        <div><p className="total">{h.total === null ? `${amt(h.eth)} ETH` : usd(h.total)}</p><p className="mute">{!h.used ? `This address has not been used on ${c.name} yet.` : h.total === null ? 'Its worth in dollars could not be read.' : `${amt(h.eth)} ETH${counted.length ? ` and ${counted.length} ${counted.length === 1 ? 'token' : 'tokens'} with a working market` : ''}${h.sent !== null ? `, ${h.sent.toLocaleString('en')} transactions sent` : ''}`}</p></div>
-        {h.used && h.days && h.days.length > 1 && <Line title={`ETH on ${c.name}, day by day`} points={h.days.map(d => ({ label: day(d.date), v: d.v }))} format={v => `${amt(v)} ETH`} axis={v => amt(v)} />}
+        <div><p className="total">{h.total === null ? `${amt(h.eth)} ${c.coin}` : usd(h.total)}</p><p className="mute">{!h.used ? `This address has not been used on ${c.name} yet.` : h.total === null ? 'Its worth in dollars could not be read.' : `${amt(h.eth)} ${c.coin}${counted.length ? ` and ${counted.length} ${counted.length === 1 ? 'token' : 'tokens'} with a working market` : ''}${h.sent !== null ? `, ${h.sent.toLocaleString('en')} ${h.sent === 1 ? 'transaction' : 'transactions'} sent` : ''}`}</p></div>
+        {h.used && h.days && h.days.length > 1 && <Line title={`${c.coin} on ${c.name}, day by day`} points={h.days.map(d => ({ label: day(d.date), v: d.v }))} format={v => `${amt(v)} ${c.coin}`} axis={v => amt(v)} />}
         {counted.length > 0 && <table className="hold"><thead><tr><th>Token</th><th>Amount</th><th>Worth</th><th><span className="vh">Check</span></th></tr></thead><tbody>{counted.slice(0, 10).map(t => <tr key={t.address}><td><b>{t.symbol}</b><span>{t.name}</span></td><td>{amt(t.amount)}</td><td>{usd(t.value!)}</td><td><a className="link" href={`#/check?c=${chain}&a=${t.address}`} aria-label={`Check ${t.symbol}`}>Check</a></td></tr>)}</tbody></table>}
         {h.tokens === null && <p className="mute">The list of tokens could not be read just now.</p>}
         {rest.length > 0 && <details className="words"><summary>{rest.length}{h.more ? ' or more' : ''} not counted</summary><p>These have no price, almost no trade in the last day, or a name that carries an advert. Tokens you never bought are often bait. Do not visit addresses they mention.</p><table className="hold"><tbody>{rest.slice(0, 20).map(t => <tr key={t.address}><td>{t.advert ? <span>name hidden, it reads like an advert</span> : <><b>{t.symbol}</b><span>{t.name}</span></>}</td><td>{amt(t.amount)}</td><td><a className="link" href={`#/check?c=${chain}&a=${t.address}`} aria-label="Check this token">Check</a></td></tr>)}</tbody></table></details>}
-        {h.moves && h.moves.length > 0 && <div><h3 className="small">Latest transactions</h3><ul className="moves">{h.moves.slice(0, 5).map(m => <li key={m.hash}>{m.way === 'in' ? <ArrowDownLeft size={15} aria-label="in" /> : <ArrowUpRight size={15} aria-label="out" />}<a href={`${c.base}/tx/${m.hash}`} target="_blank" rel="noreferrer">{m.what}{m.ok ? '' : ', failed'}</a><span className="mono">{m.eth ? `${amt(m.eth)} ETH` : ''}</span><time className="mono">{ago(m.when)}</time></li>)}</ul></div>}
-        <p className="mono">prices and balances from {c.base.slice(8)}. a price is not a promise that you can sell for it</p></>}
+        {h.moves && h.moves.length > 0 && <div><h3 className="small">Latest transactions</h3><ul className="moves">{h.moves.slice(0, 5).map(m => <li key={m.hash}>{m.way === 'in' ? <ArrowDownLeft size={15} aria-label="in" /> : <ArrowUpRight size={15} aria-label="out" />}<a href={`${c.base}/tx/${m.hash}`} target="_blank" rel="noreferrer">{m.what}{m.ok ? '' : ', failed'}</a><span className="mono">{m.eth ? `${amt(m.eth)} ${c.coin}` : ''}</span><time className="mono">{ago(m.when)}</time></li>)}</ul></div>}
+        {chain === 'xlayer' && <p className="mute">Only the most traded tokens on X Layer are looked up. <a className="link" href={`${c.base}/address/${w.address}`} target="_blank" rel="noreferrer">See all of them in the explorer</a></p>}
+        <p className="mono">prices and balances from {c.from}. a price is not a promise that you can sell for it</p></>}
     </Card>
   )
 }
@@ -61,8 +62,8 @@ function MyWallet({ chain, setChain, h, err, busy }: { chain: ChainId; setChain:
 function Chain({ n, err }: { n: ChainNow | null; err: string }) {
   const last = n?.days?.at(-1)
   return (
-    <Card title="Robinhood Chain" side={<Pill tone={n ? 'ok' : 'soon'}>{n ? 'Live' : err ? 'Offline' : 'Reading'}</Pill>} className="chain">
-      {err ? <p className="err">{err}</p> : <><Spec rows={[['ETH price', n?.ethPrice ? usd(n.ethPrice) : '·'], ['Gas price', n?.gas ? `${n.gas} gwei` : '·'], ['Time between blocks', n?.blockMs ? `${(n.blockMs / 1000).toFixed(1)} s` : '·'], ['Blocks so far', n?.block?.toLocaleString('en') ?? '·']]} />
+    <Card title={CHAINS[0].name} side={<Pill tone={n ? 'ok' : 'soon'}>{n ? 'Live' : err ? 'Offline' : 'Reading'}</Pill>} className="chain">
+      {err ? <p className="err">{err}</p> : <><Spec rows={[[`${CHAINS[0].coin} price`, n?.ethPrice ? usd(n.ethPrice) : '·'], ['Gas price', n?.gas ? `${amt(n.gas)} gwei` : '·'], ['Time between blocks', n?.blockMs ? `${(n.blockMs / 1000).toFixed(1)} s` : '·'], ['Blocks so far', n?.block?.toLocaleString('en') ?? '·']]} />
         {n?.days && last && <Bars title="Transactions a day" points={n.days.map(d => ({ label: day(d.date), v: d.v }))} format={v => v.toLocaleString('en')} axis={v => v.toLocaleString('en', { notation: 'compact' })} height={130} />}
         <a className="btn sm" href={CHAINS[0].base} target="_blank" rel="noreferrer">Open the explorer</a></>}
     </Card>
@@ -82,7 +83,7 @@ function Storage({ m }: { m: Mine | null }) {
 }
 
 export default function Dashboard() {
-  const w = useWallet(), s = useEngine(), [mine, setMine] = useState<Mine | null>(null), [chain, setChain] = useState<ChainId>('robinhood'), [h, setH] = useState<Holdings | null>(null), [err, setErr] = useState(''), [busy, setBusy] = useState(false), [now, setNow] = useState<ChainNow | null>(null), [nowErr, setNowErr] = useState(''), seq = useRef(0)
+  const w = useWallet(), s = useEngine(), [mine, setMine] = useState<Mine | null>(null), [chain, setChain] = useState<ChainId>('xlayer'), [h, setH] = useState<Holdings | null>(null), [err, setErr] = useState(''), [busy, setBusy] = useState(false), [now, setNow] = useState<ChainNow | null>(null), [nowErr, setNowErr] = useState(''), seq = useRef(0)
   const wallet = useCallback(async (keep: boolean) => { const n = ++seq.current; setErr(''); if (!keep) setH(null); if (!w.address) return; setBusy(true); try { const x = await readHoldings(chain, w.address); if (n === seq.current) setH(x) } catch (e: any) { if (n === seq.current) setErr(e.message) } finally { if (n === seq.current) setBusy(false) } }, [w.address, chain])
   const net = useCallback(() => readChain().then(x => { setNow(x); setNowErr('') }).catch(e => setNowErr(e.message)), [])
   useEffect(() => { wallet(false) }, [wallet])

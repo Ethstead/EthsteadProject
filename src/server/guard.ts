@@ -5,18 +5,10 @@ import { createHash, timingSafeEqual } from 'node:crypto'
 // Kept by Vercel between calls. On a machine without it, this memory is used instead.
 const local = new Map<string, { v: unknown; until: number }>()
 const cache = () => { try { return getCache({ namespace: 'jl' }) } catch { return null } }
-export async function recall<T>(key: string): Promise<T | null> {
-  const l = local.get(key); if (l && l.until > Date.now()) return l.v as T
-  return (await cache()?.get(key).catch(() => null) ?? null) as T | null
-}
 /** What was used last goes to the end, so making room never forgets a number that is still being counted. */
 const put = (key: string, v: unknown, seconds: number) => {
   if (local.size > 5000) for (const [k, x] of local) if (x.until < Date.now() || local.size > 5000) local.delete(k)
   local.delete(key); local.set(key, { v, until: Date.now() + seconds * 1000 })
-}
-export async function keep(key: string, v: unknown, seconds: number) {
-  put(key, v, seconds)
-  await cache()?.set(key, v, { ttl: seconds }).catch(() => {})
 }
 /** Counts one use. False when the limit for this stretch of time is reached. With `use` 0 it only looks. */
 export async function count(name: string, max: number, seconds: number, use = 1): Promise<boolean> {

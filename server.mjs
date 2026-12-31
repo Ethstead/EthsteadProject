@@ -70,5 +70,5 @@ createServer(async (req, res) => {
   }
 }).listen(PORT, HOST, () => {
   console.log(`${JSON.parse(readFileSync(join(ROOT, 'brand.json'), 'utf8')).name} is at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`)
-  for (const [k, what] of [['ANTHROPIC_API_KEY', 'Ask Claude'], ['PONS_API_KEY', 'The launch desk'], ['OWNER_CODE', 'Opening the launch desk'], ['ADMIN_PASSWORD', 'The admin page']]) if (!process.env[k]) console.log(`  ${what} is off: ${k} is not set`)
+  if (!process.env.ADMIN_PASSWORD) console.log('  The admin page is off: ADMIN_PASSWORD is not set')
 })
